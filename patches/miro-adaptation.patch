@@ -1,0 +1,1298 @@
+diff --git a/README.md b/README.md
+index f788696..a847b9a 100644
+--- a/README.md
++++ b/README.md
+@@ -20,11 +20,14 @@
+ | `sm8750/xiaomi-dada` | Xiaomi 15（dada / O3） | SM8750 | ✅ |
+ | `sm8750/xiaomi-warsaw` | Redmi K90 Ultra（warsaw / M332BF） | SM8750 | ✅ |
+ | `sm8750/xiaomi-annibale` | Redmi K90（annibale / P11） | SM8750 | ✅ |
++| `sm8750/xiaomi-miro` | Redmi K80 Pro（miro / 24122RKC7C） | SM8750 | ⌛️ |
+ | `sm8735/xiaomi-onyx` | Redmi Turbo 4 Pro（onyx / 25053RT47C） | SM8735 | ✅ |
+ | `sm8475/xiaomi-mayfly` | Xiaomi 12S（mayfly / L3S，非 NO_AVB / AVB2 透传参考实现） | SM8475 | ✅ |
+ 
+ ✅：完整支持；⌛️：验证中；❌：不支持
+ 
++`sm8750/xiaomi-miro` 已锁定 `OS4.0.4.0.XOMCNXM` 原厂基线，完成干净构建、固件提取与完整镜像校验（`ALL VERIFICATION CHECKS PASSED.`），尚待真机刷入确认。
++
+ 其他厂商或新增机型请参阅下方多设备适配与厂商速查入口。
+ 
+ ## 主要功能
+@@ -59,7 +62,7 @@
+ 
+ - [新设备适配完整指南](docs/adaptation/new-device-guide.md)：从原厂固件解包、内存对齐、DXE 补丁逆向、声明式建档到 NO_AVB 分区表重命名布局的完整移植步骤。
+ - [联想（Lenovo）设备适配速查](docs/adaptation/lenovo.md)：涵盖已验证的 TB522FU 与 TB710FU 等机型的能力开关差异、联想 DXE 补丁经验与 OTA 布局说明。
+-- [小米（Xiaomi）设备适配速查](docs/adaptation/xiaomi.md)：Xiaomi 15 Pro（`haotian`）、Xiaomi 15（`dada`）、Redmi K90 Ultra（`warsaw`）、Redmi K90（`annibale`）、Redmi Turbo 4 Pro（`onyx`）与 Xiaomi 12S（`mayfly`）的硬件规格、内存隔离、Post-ABL DXE 补丁与试机清单。
++- [小米（Xiaomi）设备适配速查](docs/adaptation/xiaomi.md)：Xiaomi 15 Pro（`haotian`）、Xiaomi 15（`dada`）、Redmi K90 Ultra（`warsaw`）、Redmi K90（`annibale`）、Redmi K80 Pro（`miro`）、Redmi Turbo 4 Pro（`onyx`）与 Xiaomi 12S（`mayfly`）的硬件规格、内存隔离、Post-ABL DXE 补丁与试机清单。
+ - [平台底层适配参考](docs/platform-adaptation.md)：高通平台通用硬件内存布局、帧缓冲日志以及多硅片抽象框架说明。
+ 
+ ## 快速开始
+diff --git a/config/devices/sm8750/xiaomi-miro.json b/config/devices/sm8750/xiaomi-miro.json
+new file mode 100644
+index 0000000..178d225
+--- /dev/null
++++ b/config/devices/sm8750/xiaomi-miro.json
+@@ -0,0 +1,262 @@
++{
++  "soc": "sm8750",
++  "silicon": "Sm8750",
++  "device": "xiaomi-miro",
++  "product_tag": "MIRO",
++  "aliases": [
++    "miro",
++    "24122RKC7C",
++    "24122RKC7G",
++    "Redmi K80 Pro",
++    "POCO F7 Ultra",
++    "xiaomi-miro"
++  ],
++  "package": "PakalaPkg",
++  "platform_build_script": "Platforms/PakalaPkg/PlatformBuildNoSb.py",
++  "fd_filename": "SM8750_EFI.fd",
++  "silicon_seed_from": "Silicon/QC/Sm8850/QcomPkg",
++  "extra_submodules": [],
++  "bootshim": {
++    "mode": "default",
++    "uefi_base": "0xFF300000",
++    "uefi_size": "0x00400000",
++    "custom_src": null
++  },
++  "bootimg": {
++    "header_version": 4,
++    "pagesize": 4096,
++    "os_version": "13.0.0",
++    "os_patch_level": "2023-04-01",
++    "payload_mode": "postbuild_bootpayload",
++    "append_dtb": null,
++    "output_image_name": "uefi_miro_nosb_v4.img",
++    "intermediate_fd_name": "SM8750_EFI_MIRO_NOSB.fd",
++    "intermediate_dtb": {
++      "src": "Platforms/PakalaPkg/Device/xiaomi-miro/DeviceTreeBlob/Android/android-miro.dtb",
++      "dst": "miro_sm8750.dtb"
++    }
++  },
++  "oem_profile": {
++    "library": "xiaomi",
++    "has_oemowninfo": false,
++    "has_rpmb_region": false,
++    "has_boardid_dxe": false,
++    "has_bl_unlock_sn": false,
++    "wifi_only_no_imei": false,
++    "has_xiaomi_miproduct_noavb_patch": true,
++    "supports_no_avb": true,
++    "fastboot_hotkey": "vol_up_down",
++    "boot_hw_wdog_guard": true
++  },
++  "firmware_extract": {
++    "baseline_version": "OS4.0.4.0.XOMCNXM",
++    "seed_asset": "sm8750-xiaomi-miro.tar.xz",
++    "uefi_elf_sha256": "87097ee49ecd84e76bb3c66e5f96f61d3c984f35d5b93a6eba1afeaf651e1ad6",
++    "android_dtb_model": null,
++    "android_dtb_sha256": "fc5da52a409e1f387d9832b86650b591c617b072227f130ad94c25493fb29fcb",
++    "expected_raw_files_count": 88,
++    "dxe_guids": {
++      "EXFG": "0a6063f5-8fea-4c48-9143-911c2a8e7eb6"
++    },
++    "patched_dxe_sha256": {
++      "SPMIDxe": "4a75a540517555a489a5a1114c20d7a93a53f81abbe9d320ed778ef046778589",
++      "QcomWDogDxe": "309e768f4515b18c4221530f98c347812a9e14e5220670f8abe6ff5046e99929",
++      "ClockDxe": "761fe9475a68abf2f0bcef56e0e9742f1c63d5f3496229ac41841849b0f1d126",
++      "UFSDxe": "6e3a19357ab0a0a47b7c92c55e99ed0b6f7995b330b2c7b196fa594767e93e38",
++      "UsbConfigDxe": "a7b7ba4cdcc44ca9ec9dea5004c62459a773a2be0436409c3dfdc8b2a9afbbd4",
++      "EXFG": "f4f1714bd9799eebc36625919c0eb97735715eddebf02f68a1ea148ea54796d0",
++      "PmicDxe": "6d058546be79ba27ba5138d62ac0a41594aec46f3a3c633682e50c31ba1169aa",
++      "QcomChargerDxeLA": "27efc288856e915c0211859b3458b923a1a5eb19d727168129e749019ca1e82c"
++    },
++    "vendor_boot_sha256": "bc82f315c52744aa38c3a06297c1e57dc06145cbdd0832662921863e256d0cff"
++  },
++  "verify": {
++    "expected_resolution": [
++      1440,
++      3200
++    ],
++    "smbios_tokens": [
++      "Xiaomi",
++      "Redmi K80 Pro",
++      "miro"
++    ],
++    "abl_product": "miro",
++    "banner_model": "Redmi K80 Pro",
++    "local_extracted_dir": null,
++    "omitted_dxe_guids": [
++      "7942a7eb-b7d5-4e2e-b908-831e4de55b58",
++      "3cf7f36e-5a97-496a-bb4b-d4f9937fa311"
++    ],
++    "required_dxe_guids": {
++      "EXFG": "0a6063f5-8fea-4c48-9143-911c2a8e7eb6"
++    },
++    "required_raw_files": [
++      "Panel_O11U_42_02_0a_dsc_cmd.xml",
++      "Panel_O11U_42_02_0b_dsc_cmd.xml"
++    ],
++    "apriori_order": [
++      [
++        "I2CDxe",
++        "04de8591-d2b3-4077-bbbe-b12070094eb6"
++      ],
++      [
++        "EXFG",
++        "0a6063f5-8fea-4c48-9143-911c2a8e7eb6"
++      ],
++      [
++        "SPMIDxe",
++        "2a7b4bef-80cd-49e1-b473-374ba4d673fc"
++      ],
++      [
++        "PmicDxe",
++        "5776232e-082d-4b75-9a0e-fe1d13f7a5d9"
++      ],
++      [
++        "UsbPwrCtrlDxe",
++        "11faed4c-b21f-4d88-8e48-c4c28a1e50df"
++      ],
++      [
++        "QcomChargerDxeLA",
++        "4bce7f36-428e-4393-99e3-7e0844404dba"
++      ],
++      [
++        "ChargerExDxe",
++        "2e3042f3-2bb9-463f-8866-56d75b7c4ab0"
++      ],
++      [
++        "UsbfnDwc3Dxe",
++        "94f8a6a7-dc34-4101-88c1-99179cceae83"
++      ]
++    ],
++    "dxe_binary_patches": {
++      "SPMIDxe": [
++        [
++          "0x0157C",
++          "00008052c0035fd6"
++        ],
++        [
++          "0x02DC0",
++          "00008052c0035fd6"
++        ]
++      ],
++      "QcomWDogDxe": [
++        [
++          "0x02450",
++          "00008052c0035fd6"
++        ]
++      ],
++      "ClockDxe": [
++        [
++          "0x040E4",
++          "13000014"
++        ]
++      ],
++      "UFSDxe": [
++        [
++          "0x0AFA8",
++          "210080d2fe050094"
++        ],
++        [
++          "0x12050",
++          "e00313aa0100805254fcff9703000014"
++        ],
++        [
++          "0x1BCCC",
++          "00008052c0035fd6"
++        ]
++      ],
++      "UsbConfigDxe": [
++        [
++          "0x03FE4",
++          "6e000014"
++        ],
++        [
++          "0x04BF8",
++          "09000014"
++        ]
++      ],
++      "EXFG": [
++        [
++          "0x01828",
++          "0b000014"
++        ]
++      ],
++      "PmicDxe": [
++        [
++          "0x15DB8",
++          "00008052c0035fd6"
++        ],
++        [
++          "0x1F9B8",
++          "00008052c0035fd6"
++        ],
++        [
++          "0x17370",
++          "410500b4fd7bbea9f35301a9fd030091f30301aa1f2003d554561410880240f9a80100b5280100b0080d46f9680300b41f2003d520f60e10e1031faae20314aa08a140f900013fd6800200b5880240f9480200b4090d40f9e00313aa20013fd6800100b4880240f9090540f9e0031f2a20013fd6880240f9090d40f9e00313aa20013fd61f0000f1e0079f1a04000014e0031f2a0200001420008052f35341a9fd7bc2a8c0035fd640008052c0035fd6"
++        ]
++      ],
++      "QcomChargerDxeLA": [
++        [
++          "0xDDF8",
++          "e0031faa"
++        ],
++        [
++          "0xDE00",
++          "22038052"
++        ]
++      ]
++    },
++    "memory_map_checks": [
++      {
++        "name": "Global SYNC",
++        "addr": "0x82600000",
++        "length": "0x00100000"
++      },
++      {
++        "name": "FD Reserved I",
++        "addr": "0xA7000000",
++        "length": "0x00400000"
++      },
++      {
++        "name": "DBI Dump",
++        "addr": "0xB81C0000",
++        "length": "0x05770000"
++      },
++      {
++        "name": "DXE Heap",
++        "addr": "0xBD930000",
++        "length": "0x174D0000"
++      },
++      {
++        "name": "HWFence Shmem",
++        "addr": "0xD4E00000",
++        "length": "0x00300000"
++      },
++      {
++        "name": "Kernel Log",
++        "addr": "0xF3000000",
++        "length": "0x00200000"
++      },
++      {
++        "name": "Display Reserved",
++        "addr": "0xFC800000",
++        "length": "0x02B00000"
++      },
++      {
++        "name": "UEFI FD",
++        "addr": "0xFF300000",
++        "length": "0x00400000"
++      }
++    ],
++    "sec_finder_token": "PakalaSecFinder",
++    "dload_cookie_addr": "0x01FD9000",
++    "check_bds_linuxloader_only": true,
++    "check_sec_finder_unit": false,
++    "check_gpt4_templates": false,
++    "top_safe_area_px": 120
++  },
++  "release": {
++    "include_gpt_tool": false,
++    "generate_update_json": true
++  }
++}
+diff --git a/docs/adaptation/xiaomi.md b/docs/adaptation/xiaomi.md
+index 9ab0503..7825258 100644
+--- a/docs/adaptation/xiaomi.md
++++ b/docs/adaptation/xiaomi.md
+@@ -2,7 +2,7 @@
+ 
+ [返回 README](../../README.md) | [平台适配与底层补丁](../platform-adaptation.md) | [新设备适配完整指南](new-device-guide.md)
+ 
+-本文档汇总高通平台小米设备的 PABL-FB 适配要点，以及已建档机型 Xiaomi 15 Pro（`sm8750/xiaomi-haotian`）、Xiaomi 15（`sm8750/xiaomi-dada`）、Redmi K90 Ultra（`sm8750/xiaomi-warsaw`）、Redmi K90（`sm8750/xiaomi-annibale`）、Redmi Turbo 4 Pro（`sm8735/xiaomi-onyx`）与 Xiaomi 12S（`sm8475/xiaomi-mayfly`）的硬件规格、内存窗口、Post-ABL DXE 兼容性补丁细节、OTA 映射与验证清单。
++本文档汇总高通平台小米设备的 PABL-FB 适配要点，以及已建档机型 Xiaomi 15 Pro（`sm8750/xiaomi-haotian`）、Xiaomi 15（`sm8750/xiaomi-dada`）、Redmi K90 Ultra（`sm8750/xiaomi-warsaw`）、Redmi K90（`sm8750/xiaomi-annibale`）、Redmi K80 Pro（`sm8750/xiaomi-miro`）、Redmi Turbo 4 Pro（`sm8735/xiaomi-onyx`）与 Xiaomi 12S（`sm8475/xiaomi-mayfly`）的硬件规格、内存窗口、Post-ABL DXE 兼容性补丁细节、OTA 映射与验证清单。
+ 
+ ## 已建档机型
+ 
+@@ -10,6 +10,7 @@
+ - `sm8750/xiaomi-dada`（Xiaomi 15 / `dada` / 内部代号 `O3`，SM8750 / `PakalaPkg`）：锁定 HyperOS 4 `OS4.0.5.0.XOCCNXM`（Android 17）单一原厂固件基线提取构建，已在 `OS4.0.5.0.XOCCNXM`（`24129PN74C`）真机上完成全流程实测验证。运行 `NO_AVB` 需将 `OS4.0.5.0.XOCCNXM` 自带 `abl_a`（`2026-11-01` 补丁，已硬编码返回 `AVB2`）更换为官方签名 `2026-01-30` 版 `abl.img`（`2026-01-01` 补丁，`ARB=0`；`xbl_a` 非签名区 0 差异无需刷写）。实测已通过 `fastboot boot` 与冷启动进入 PABL-FB 菜单、USB Fastboot、`EXFG` 电量读取、`noavb-orange` 保数据切换、回锁 `RPMB locked` + `noavb-green` 冷启动（`fastboot oem verify-oem-rot` 返回 `PASS`、`/proc/bootconfig` 整链 VBH 与原厂完全一致）以及 `pabl_ota_bridge` 零空洞更名布局基线导入。具备 `1200x2670` LTPO CMD 模式屏幕适配（`Panel_O3_*` 与 `sprconfig_o3_*`）、开源 `AndromedaPkg/Driver/FontDxe/FontDxe.inf` 与 36 字节开源 `ACPI/DSDT.aml` 头部桩、`HWFence Shmem` 内存隔离、针对 `OS4.0.5.0.XOCCNXM` 驱动重新定位的 8 个 Post-ABL DXE 补丁、`OemPlatformLibXiaomi`、零配置 `android_ota` 更名分区映射与 BootImg v4 输出。
+ - `sm8750/xiaomi-warsaw`（Redmi K90 Ultra / `warsaw` / 型号 `M332BF`，SM8750 / `PakalaPkg`）：锁定 HyperOS `OS4.0.8.0.XHPCNXM`（Android 17）单一原厂固件基线提取构建与静态校验，并附设备所有者提供的 PABL-FB 与 Android OTA Bridge 实机运行照片（照片对应构建版本见下文）。运行环境必须使用 3.0.302.0 版本的 ABL 和 XBL。按 `haotian` 的 NO_AVB 适配流程完成：`supports_no_avb` 保持启用、`has_xiaomi_miproduct_noavb_patch=true`、保留 8 个 warsaw Post-ABL DXE 补丁、不加载 `GlinkDxe` 与 `QRKSDxe`、不跳过 `TzDxeLA`/TA 加载；配合 NO_AVB 零空洞更名分区表使用（`xbmeta_a` / `qvmfw_a` / `qvmfw_b`）。具备 `1280x2772` LTPO CMD 模式屏幕适配（原厂 `Panel_P12X_42_02_0a_dsc_cmd.xml`，原厂 `uefi.elf` 同时保留 `Panel_P11_*` 与 `Panel_P12X_*`）、开源 `AndromedaPkg/Driver/FontDxe/FontDxe.inf` 与 36 字节开源 `ACPI/DSDT.aml` 头部桩、`OemPlatformLibXiaomi`、零配置 `android_ota` 更名分区映射与 BootImg v4 输出。`dtbo` 中 `qcom,dsi-default-panel` 指向通用 `nt37801_wqhd_plus_vid`，而 `xiaomi,panel-id='P12X B'`、`Panel_P12X` XML 与触摸 1280x2772 均指向 P12X，当前按 P12X 适配；实机运行照片已确认该适配下菜单显示正常，`dtbo` 默认面板指针与最终点亮面板仍建议结合日志复核。
+ - `sm8750/xiaomi-annibale`（Redmi K90 / `annibale` / 内部代号 `P11` / 型号 `2510DRK44C`，SM8750 / `PakalaPkg`）：锁定 HyperOS `OS4.0.7.0.XPKCNXM`（Android 17）单一原厂固件基线（设备所有者 A 槽只读提取）构建，已由设备所有者刷入实机验证：PABL-FB 菜单正常启动，配合零空洞更名分区表（`xbmeta_a` / `qvmfw_a` / `qvmfw_b`）与尾随内核成功引导 Android 并正常使用。具备 `1156x2510` CMD 模式屏幕适配（原厂 `Panel_P11_42_0d_0a_dsc_cmd.xml`）、开源 `AndromedaPkg/Driver/FontDxe/FontDxe.inf` 与 36 字节开源 `ACPI/DSDT.aml` 头部桩、`HWFence Shmem` 内存隔离（`xbl_config` 内存映射与 `warsaw`/`dada` 一致）、8 个 Post-ABL DXE 补丁（含 `EXFG` 只读 I2C 外置电量计支持）、`OemPlatformLibXiaomi`、零配置 `android_ota` 更名分区映射与 BootImg v4 输出。
++- `sm8750/xiaomi-miro`（Redmi K80 Pro / `miro` / 型号 `24122RKC7C`、`24122RKC7G`，SM8750 / `PakalaPkg`）：锁定 HyperOS `OS4.0.4.0.XOMCNXM`（Android 17，安全补丁 `2026-11-01`，均与设备当前运行版本一致）单一原厂 OTA 基线提取构建与静态校验。具备 `1440x3200` CMD 模式 OLED 适配（`Panel_O11U_42_02_0a_dsc_cmd.xml` / `Panel_O11U_42_02_0b_dsc_cmd.xml`，`PcdPablTopSafeAreaPx = 120`）、开源 `AndromedaPkg/Driver/FontDxe/FontDxe.inf` 与 36 字节开源 `ACPI/DSDT.aml` 头部桩、`HWFence Shmem` 内存隔离、8 个 Post-ABL DXE 补丁（其中 `ClockDxe`、`SPMIDxe`、`QcomWDogDxe`、`UFSDxe`、`UsbConfigDxe` 与 `EXFG` 与现有小米 SM8750 构建一致，`PmicDxe` 与 `QcomChargerDxeLA` 针对本基线重新逆向）、`OemPlatformLibXiaomi`（`init_boot` 一阶段 `/init` 的 `InjectMiProductMountEntries` 与 `0x0004D401` 指令对已核对匹配）、零配置 `android_ota` 更名分区映射与 BootImg v4 输出。NO_AVB 方案使用官方 `OS3.0.5.0.WOMCNXM` 的旧版 `abl` 与 `noavb-rename` 零空洞 GPT4；已完成基于 LLVM 14 的干净构建与 `verify_rebuilt_images.py` 完整校验（`ALL VERIFICATION CHECKS PASSED.`），尚待真机刷入确认。
+ - `sm8735/xiaomi-onyx`（Redmi Turbo 4 Pro / `onyx` / 型号 `25053RT47C`，SM8735 / `PakalaPkg`（`silicon: Sm8750`））：锁定 HyperOS `OS4.0.4.0.XOLCNXM`（Android 17）单一原厂固件基线提取构建，并已在真机完成实测验证：配合零空洞更名分区表（`xbmeta_a` / `qvmfw_a` / `qvmfw_b`）与取自 `OS3.0.11.0.WOLCNXM`（bootloader `3.0.306.0`）的旧版 `abl`（仅需 `abl`，无需 `xbl`）启动 PABL-FB；`OS4.0.4.0` 官方系统与基于其底层的 `OS4.0.100.2` 移植包均可引导进入 Android（清数据后默认 GREEN 模式与 `noavb-orange` 模式均正常），全量 OTA（A→B）与尾随内核刷写实测通过。具备 `1280x2772` AMOLED DSC VID 模式屏幕适配（原厂 `Panel_O10U_42_02_0a` / `Panel_O10U_42_02_0b`）、开源 `AndromedaPkg/Driver/FontDxe/FontDxe.inf` 与 36 字节开源 `ACPI/DSDT.aml` 头部桩、8 个针对 `OS4.0.4.0.XOLCNXM` 驱动重新定位的 Post-ABL DXE 补丁（含只读 `EXFG` 电量计与 `PmicDxe` 跳板）、`OemPlatformLibXiaomi`、Tuna SoC DTB 校验与 BootImg v4 输出。详见下文专项说明。
+ - `sm8475/xiaomi-mayfly`（Xiaomi 12S / `mayfly` / 内部代号 `L3S`，SM8475 / Cape / `WaipioPkg`）：锁定 `FACTORY-MAYFLY-22.06.22_12.0` 单一工厂固件基线提取构建并在 HyperOS `OS3.0.3.0.VLTCNXM` 真机上完成全功能实测验证（PABL-FB 菜单引导、Super 健康检查、PM8350B QBG 实时电池电压显示、非 NO_AVB RPMB 隐藏与拦截、以及 AVB2 透传尾随引导进入 Android 均已确认正常工作）。本机是项目首台非 NO_AVB 机型的参考实现（`PcdPablNoAvbSupported = FALSE`，通过补丁跳过 Post-ABL 下的 TZ/TA 加载并彻底关掉 RPMB 读写与信息展示），且无 `DATAEXT`、`init_boot`、`pvmfw`、`system_dlkm` 分区，用于引导无 AVB 签名的宽容内核及 DSU 测试。具备 `1080x2400` AMOLED CMD 模式屏幕适配、开源 `AndromedaPkg/Driver/FontDxe/FontDxe.inf` 与 36 字节开源 `ACPI/DSDT.aml` 头部桩、可配置 `PcdPablSuperRequiredPartitions` 健康检查、无 `EXFG` / 免 `ProjectInfoDxe` 的原生只读 SPMI QBG 电量采样、8 个 Post-ABL DXE 二进制补丁与 BootImg v4 输出。
+ 
+@@ -104,6 +105,13 @@ HyperOS 4（如 `haotian` `OS4.0.5.0.XOBCN` 与 `dada` `OS4.0.5.0.XOCCNXM`）一
+ - `QcomChargerDxeLA.efi`（`@0x0DE98 -> e0031faa`、`@0x0DEA0 -> 22038052`）：经 `BATT_THERM` 字符串唯一引用重新定位，相对 `warsaw`（`0x0E218`/`0x0E220`）前移 `0x380`；跳过 `BATT_THERM` ADC 查询并固定返回 `25` °C。
+ - 全部 8 个驱动补丁区间已核实无 `.reloc` 重定位冲突。
+ 
++### Redmi K80 Pro（`miro` / `OS4.0.4.0.XOMCNXM`）补丁偏移
++
++- `ClockDxe.efi`（`@0x040E4 -> 13000014`）、`SPMIDxe.efi`（`@0x0157C`、`@0x02DC0 -> 00008052c0035fd6`）、`QcomWDogDxe.efi`（`@0x02450 -> 00008052c0035fd6`）、`UFSDxe.efi`（`@0x0AFA8 -> 210080d2fe050094`、`@0x12050 -> e00313aa0100805254fcff9703000014`、`@0x1BCCC -> 00008052c0035fd6`）、`UsbConfigDxe.efi`（`@0x03FE4 -> 6e000014`、`@0x04BF8 -> 09000014`）与 `EXFG.efi`（`@0x01828 -> 0b000014`）：原厂驱动字节与既有小米 SM8750 构建一致，复核补丁后哈希一致后沿用。
++- `PmicDxe.efi`：`pm_post_pmic_initialization` 入口 `@0x15DB8 -> 00008052c0035fd6`，SPMI 长写包装入口 `@0x1F9B8 -> 00008052c0035fd6`；`@0x17370` 覆盖 `pm_chg_get_vbatt_ex` 为 176 字节 AArch64 跳板。该基线的公开入口 `pm_chg_get_vbatt` 位于 `0x16B3C`（输出指针在 `x0`），内部经 `0x38428` 函数指针调用 `x1` 为输出指针的 `pm_chg_get_vbatt_ex`，因此跳板放在 `0x17370` 并沿用 `x1` 调用约定；跳板绑定当前版本 `gBS`（`0x3CC18`）、`gEfiExFgProtocolGuid`（`0x35268`）与既有的 EXFG 缓存槽位（`0x3FE50`），通过 `LocateProtocol` 后调用 EXFG 协议 vtable `+24` 的只读接口，失败时经 `+8` 刷新后重试一次。
++- `QcomChargerDxeLA.efi`（`@0xDDF8 -> e0031faa`、`@0xDE00 -> 22038052`）：将 `BATT_THERM` ADC 调用替换为 `mov x0, xzr`，并把温度结果改为恒定 `25` °C。
++- 上述 8 个驱动的补丁偏移、补丁后 SHA-256 与补丁区间 `.reloc` 零冲突校验均已在 `config/devices/sm8750/xiaomi-miro.json` 中锁定。
++
+ ### Redmi Turbo 4 Pro（`onyx` / `OS4.0.4.0.XOLCNXM`）补丁偏移
+ 
+ - `ClockDxe.efi`（`@0x04200 -> 13000014`）：跳过 `Clock_DriverInit` 末尾的二次时钟重初始化循环（`onyx` 的 `ClockDxe` 与 `dada` 为不同构建，偏移不沿用 `0x040E4`）。
+@@ -176,15 +184,113 @@ Redmi K90 Ultra（`warsaw` / `OS4.0.8.0.XHPCNXM`）实机运行记录：
+ - `EXFG` 只读 `EFI_GetOneVbat` 经 `PmicDxe` 跳板在 Fastboot 菜单中上报的实时电池电压精度及 `UFS` / `USB` 在 Post-ABL 下的热插拔与高速传输稳定性。
+ - 按键驱动（`ButtonsDxe` 音量上下键与电源键）响应、`Vol Up + Vol Down`（`SCAN_ESC`）冷启动/重启进入 PABL-FB 快捷键实机触发时机，及 `PM_PON_SOFT_SPARE(0x7148)` 定向重启标志兼容性细节。
+ 
++## Redmi K80 Pro（`sm8750/xiaomi-miro`）专项说明
++
++`sm8750/xiaomi-miro` 基于 Qualcomm SM8750（`PakalaPkg`）与国行 HyperOS 4 `OS4.0.4.0.XOMCNXM` 适配。基线镜像取自官方全量 OTA `miro-ota_full-OS4.0.4.0.XOMCNXM-user-17.0-b1af61d64f.zip`，与设备当前系统版本一致。该档案按单一基线锁定，系统升级到其他版本后必须重新提取并重新验证补丁偏移与哈希。
++
++### 硬件与固件基线
++
++| 项目 | 参数 |
++| --- | --- |
++| 机型 / 代号 / 型号 | Redmi K80 Pro / `miro` / `24122RKC7C`、`24122RKC7G`（POCO F7 Ultra 同代号） |
++| SoC / 平台包 | SM8750 / `PakalaPkg`（`silicon: Sm8750`） |
++| 固件基线 | `OS4.0.4.0.XOMCNXM`（Android 17，安全补丁 `2026-11-01`；`Redmi/miro/miro:17/CP2A.260605.016/17OS4.0.261118.213134498.QCPECN.S:user/release-keys`） |
++| 显示 | `1440x3200` Single-DSI CMD OLED + DSC（`Panel_O11U_42_02_0a_dsc_cmd.xml` / `Panel_O11U_42_02_0b_dsc_cmd.xml`）；`dtbo` 根型号 `Qualcomm Technologies, Inc. Miro based on SM8750`，`mi,panel-id` 与触摸坐标均指向 O11U / `1440x3200`；控制台 `180` 列 x `168` 行，`PcdPablTopSafeAreaPx = 120` |
++| SMBIOS | `Xiaomi` / `Redmi K80 Pro` / `miro`；SKU `24122RKC7C` |
++| 引导分区（LUN4） | `uefi_a` 5 MiB、`abl_a` 8 MiB、`boot_a` 96 MiB、`vendor_boot_a` 96 MiB、`dtbo_a` 24 MiB、`init_boot_a` 8 MiB、`vbmeta_a` 128 KiB、`pvmfw_a` 1 MiB，均存在对应 `_b` 分区；LUN0 保留 `logfs` / `misc` |
++| BootImg | BootImg v4（`pagesize = 4096`）；`boot.img` kernel 36,866,560 B、无 ramdisk，尾部紧凑 AVB 尺寸 `0x232E980`（36,891,008 B），适配 PABL-FB 尾随引导；`vendor_boot.img` 96 MiB（vendor ramdisk 34.9 MiB，DTB 区 4,113,104 B，含 8 个 Sun/SunP DTB）；`init_boot.img` 8 MiB（LZ4 Legacy ramdisk 2,588,412 B） |
++| UEFI 窗口 / 输出镜像 | `0xFF300000`（`0x00400000`）；`uefi_miro_nosb_v4.img` |
++| OEM 配置 | `OemPlatformLibXiaomi.inf`，`has_xiaomi_miproduct_noavb_patch: true`，`supports_no_avb: true`，`fastboot_hotkey: vol_up_down`，`boot_hw_wdog_guard: true` |
++| 字体与未加载驱动 | 开源 `AndromedaPkg/Driver/FontDxe/FontDxe.inf` 与 36 字节开源 `ACPI/DSDT.aml` 桩；不加载 `GlinkDxe` 与 `QRKSDxe` |
++
++原厂固件与配置锁定哈希：
++
++| 文件 | SHA-256 |
++| --- | --- |
++| `uefi.img`（OTA 原始分区，2,842,624 B） | `4fe50ec9510e090e29503a92840444b64bf60982dda4dad5566feddaeb898cb7` |
++| `uefi.elf`（去尾零后的 ELF，配置锁定值） | `87097ee49ecd84e76bb3c66e5f96f61d3c984f35d5b93a6eba1afeaf651e1ad6` |
++| `vendor_boot.img` | `bc82f315c52744aa38c3a06297c1e57dc06145cbdd0832662921863e256d0cff` |
++| Android DTB（`vendor_boot` 首个 Sun Alt. Thermal Profile v2 SoC） | `fc5da52a409e1f387d9832b86650b591c617b072227f130ad94c25493fb29fcb` |
++| `boot.img` | `b877d20550781b704e91ed24f27d4cfd8eea796c3890558f2d71dbb4f86bb268` |
++| `init_boot.img` | `310a37f8c3417fae40585a1e0d9f86c2db3936083509870f3bda75ddbe54b438` |
++| `dtbo.img` | `fea5a950c748c7fefff717fed997bfd61ebbe8a1745d9d7aa984ce5aa9c7103d` |
++| `xbl.img` / `xbl_config.img`（`OS4.0.4.0.XOMCNXM`） | `66d10054d1c549c09ef34413dfa180a7b68e858275c4aa91def3b3a839bf1a44` / `ae4c816e99340455bd263f00aa5cbffd0e5f8b3d69e5fa07827035c64f60c38b` |
++| `abl.img`（`OS4.0.4.0.XOMCNXM` 原厂） | `73fedbbe7b78fe3997a052ec8dde5fff0811302d1596d414430606bb6b987458` |
++| 旧版 `abl.img`（`OS3.0.5.0.WOMCNXM`） | `b7faa6690ff7aa91ba6571dd7dbaac05ec3ecb9af2de2c1fc70b5a5249891ecf` |
++
++统一提取结果：`extract_dxe.py --device sm8750/xiaomi-miro` 成功提取 66 个原厂 DXE、按配置严格修补 8 个 DXE、提取 88 个 RawFiles，并通过 DTB 与全部补丁后 SHA-256 校验；确定性未修补种子包为 `seeds/sm8750-xiaomi-miro.tar.xz`。
++
++### 内存映射校验
++
++`xbl_config.img` 中 `DXE_Heap` 原始范围为 `0xBD930000` / `0x1A6D0000`（至 `0xD8000000`）；`vendor_boot.img` 内核 DTB 中 `hwfence-shmem` 位于 `0xD4E23000..0xD5100000`，`ramoops-region` 位于 `0xA3500000..0xA3900000`，`trust_ui_vm_region` 位于 `0xF3800000..0xF8800000`。沿用现有小米 SM8750 的保护性布局并完成以下 8 项校验：
++
++| 区域 | 起始地址 / 大小 |
++| --- | --- |
++| Global SYNC | `0x82600000` / `0x00100000` |
++| FD Reserved I | `0xA7000000` / `0x00400000` |
++| DBI Dump | `0xB81C0000` / `0x05770000` |
++| DXE Heap | `0xBD930000` / `0x174D0000` |
++| HWFence Shmem | `0xD4E00000` / `0x00300000` |
++| Kernel Log | `0xF3000000` / `0x00200000` |
++| Display Reserved | `0xFC800000` / `0x02B00000` |
++| UEFI FD | `0xFF300000` / `0x00400000` |
++
++`PlatformConfigurationMapLib` 已核对原厂 `/sw/uefi/int_param`：`DloadCookieAddr = 0x01FD9000`、`DRAM_CLK_PERIOD_ADDR = 0x240BA050`、`SharedIMEMBaseAddr = 0x14680000`、`PilSubsysDbgCookieAddr = 0x146806DC`、`UsbFnIoRevNum = 0x00010001`，并按 Post-ABL 要求关闭多线程 FV 解压、显示线程、零售 `logfs` 同步与显示镜像 FV。
++
++### NO_AVB、旧版 ABL 与 GPT4
++
++`init_boot.img` 的一阶段 `/init` 已核对同时存在 `InjectMiProductMountEntries` 字符串与 `0x0004D401` 指令对（`w19`，`@0x1530A8`），`OemPlatformLibXiaomi` 的现有热补丁逻辑无需改动即可命中。
++
++NO_AVB 所需的旧版 `abl` 取自官方 HyperOS 3 全量 OTA `OS3.0.5.0.WOMCNXM`（Android 16，安全补丁 `2026-01-01`，`Redmi/miro/miro:16/BP2A.250605.031.A3/OS3.0.5.0.WOMCNXM:user/release-keys`），`abl.img` 大小 335,872 B、SHA-256 `b7faa6690ff7aa91ba6571dd7dbaac05ec3ecb9af2de2c1fc70b5a5249891ecf`。新旧 `xbl` 的版本字符串均为 `BOOT.MXF.2.5.1-00265-PAKALA-1.104421.2`，差异仅 201 字节且集中在签名/构建元数据区，方案只更换 `abl`，不刷 `xbl`；更换后必须通过真机的 NO_AVB 判定与重启回归确认。
++
++GPT4 由官方线刷包 `miro_images_OS4.0.3.0.XOMCNXM_20261106.0000.00_17.0_cn_1e709e50a4.tgz` 中的 `gpt_backup4.bin` 与 `rawprogram4.xml` 重建主 GPT；重建产物生成的备份与官方备份逐字节一致，`gpt_tool.py verify` 通过。因当时 `OS4.0.4.0.XOMCNXM` 仅提供卡刷包，该 GPT 按同代 Android 17 分区布局使用；如后续取得同版本线刷包或设备读回，应再以 `gpt_tool.py diff` 复核。
++
++| 文件 | 大小 | SHA-256 | 用途 |
++| --- | --- | --- | --- |
++| `gpt_main4_stock_miro.bin` | 24,576 B | `f8940548c8b384fcb0158c85009e38ee870421e23e9492e5ee17a5b26e3c1ad3` | 重建的原厂主 GPT，仅作基线/生成输入，不能单独刷写 |
++| `NoAvb_GPT_main4_A.bin` | 24,576 B | `4ad63eb46c5e77dcc33b9c3b73e0b26b77a119fe59b397893068065b5e370444` | 更名后的中间主 GPT，仍带未展开 `last_parti`，不能单独刷写 |
++| `Fastboot_GPT_both4_A.bin` | 45,056 B | `e398004797bd3afbc2465d5f360a9468a970e8fdf09c34a05bad584ba1f15b0c` | 零空洞紧凑 GPT4，供 `fastboot flash partition:4` 或 EDL 整段写入 |
++
++更名内容：`vbmeta_a -> xbmeta_a`（设回非活动 TypeGUID）、`pvmfw_a -> qvmfw_a`、`pvmfw_b -> qvmfw_b`，`vbmeta_b` 保持原名与分区表项，活动槽为 A；中间数组零空洞已压缩。`pabl_ota_bridge` 会零配置自动发现 `xbmeta_a` / `qvmfw_a` / `qvmfw_b` 并建立别名映射。
++
++### 构建、试机与回滚顺序
++
++1. 在 WSL2 工作区先构建并完成配置校验，再触碰设备：
++
++```bash
++python3 scripts/extract_dxe.py --device sm8750/xiaomi-miro --firmware <miro_ota_full_OS4.0.4.0.XOMCNXM.zip_or_seed.tar.xz> --skip-if-cached
++bash scripts/build.sh --device sm8750/xiaomi-miro --clean
++python3 scripts/verify_rebuilt_images.py --device-spec sm8750/xiaomi-miro
++```
++
++2. 刷机前用已解锁 Bootloader 的 root ADB 或 9008 完整备份 `uefi_a/b`、`abl_a/b`、`boot_a/b`、`init_boot_a/b`、`vendor_boot_a/b`、`dtbo_a/b`、`vbmeta_a/b`、`vbmeta_system_a/b`、`gpt_main4`、`gpt_backup4`、`persist`、`modemst1/2`、`fsg`、`fsc`、`devinfo`，并确认 `fastboot getvar current-slot` 为 `a`。本方案只生成槽位 A 的 GPT；槽位 B 需以读取到的原厂 GPT 用 `--slot b` 重新生成。**在原厂 Fastboot 下不要使用 `fastboot --set-active` 切槽。**
++3. 通过原厂 Fastboot 或 EDL 刷入旧版 `abl`（`b7faa669...`）与 `Fastboot_GPT_both4_A.bin`（`fastboot flash abl <old_abl.img>`、`fastboot flash partition:4 Fastboot_GPT_both4_A.bin`）。**不要单独刷写任何未展开 `last_parti` 的 `gpt_main4` / `gpt_backup4` 文件。**
++4. 先用内存引导做非破坏性试机：`fastboot boot output/target/product/sm8750/xiaomi-miro/nosb_debug/images/uefi_miro_nosb_v4.img`，确认 O11U 面板点亮、无灰屏/花屏、按键与 USB Fastboot 枚举正常、`EXFG` 实时电压读取正常、`fastboot getvar noavb-supported` 返回 `yes`。
++5. 试机通过后把 PABL-FB 写入 `boot_a`，进入 PABL-FB 菜单接受许可，再在其 Fastboot 中执行 `fastboot flash boot <stock boot.img>` 写入尾随内核；更新 PABL-FB 使用 `fastboot flash pabl_fb <uefi_miro_nosb_v4.img>`，不会覆盖尾随内核。
++6. 按需安装 `pabl_ota_bridge.zip` 并验证 `alias-map(3)`、`UpdateEngine Hook`、`Full OTA Ready`；首次全量 OTA 前保留原厂 `abl` / `xbl` 基线。
++7. 回滚时先恢复备份的原厂 GPT（`gpt_main4` + `gpt_backup4`）与原厂 `abl`、`boot`，或直接使用 9008 线刷完整原厂固件。**在完整恢复原厂签名镜像并通过校验前，不要执行 Bootloader 回锁。**
++
++> [!CAUTION]
++> **UEFI / Fastboot 阶段的 `QcomChargerDxeLA` 温度采样被固定为 25 °C，软件层无法感知真实电池温度；严禁在高温、低温、散热不良或无人值守状态下长时间停留在 Post-ABL 界面连接电源充电。**
++>
++> **刷入前必须完成关键分区完整备份并核实可恢复的原厂 GPT、`abl`、`xbl` 与 `boot` 镜像；在确认整链恢复原厂签名状态之前严禁回锁 Bootloader。**
++
++### 静态验证状态与待实机项
++
++- 已完成：官方 OTA 流式提取；`extract_dxe.py` 严格提取 66 个 DXE、8 个补丁、88 个 RawFiles 与 DTB 校验；PCD/分辨率/面板/内存映射/SMBIOS/GPT/`init_boot` 特征共 33 项静态一致性检查通过；GPT4 `verify` 与重建备份字节一致性通过；LLVM 14 干净构建成功，生成 `uefi_miro_nosb_v4.img`（2,707,456 B，SHA-256 `9569033598f1119514e83ee75a0efd20b1ea11bfa434e56aaa2f2d6f0b4243e7`），`verify_rebuilt_images.py` 全量断言通过。
++- 待完成：真机 `fastboot boot` 内存引导、O11U 面板与顶部安全区目检、按键/USB/`EXFG` 电压、旧版 `abl` 的 NO_AVB 判定、尾随内核与 Android 启动、FBE 解密与 `pabl_ota_bridge` 全量 OTA 迁移。
++- 已知未验证假设：`OS3.0.5.0.WOMCNXM` 的官方签名 `abl` 在 `OS4.0.4.0.XOMCNXM` 系统与当前 XBL 上仍保留 NO_AVB 分支；若实机判定不支持，应换用更早的官方签名 `abl`（保持 ARB=0）或改用非 NO_AVB 的 AVB2 透传方案并重新评估档案能力位。
++
+ ## 构建与校验命令
+ 
+-构建 `xiaomi-haotian`（锁定基线 `OS3.0.3.0.WOBCNXM`）、`xiaomi-dada`（锁定基线 `OS4.0.5.0.XOCCNXM`）、`xiaomi-warsaw`（锁定基线 `OS4.0.8.0.XHPCNXM`）与 `xiaomi-mayfly`（锁定基线 `FACTORY-MAYFLY-22.06.22_12.0`）前，需使用统一提取脚本 `scripts/extract_dxe.py` 从对应版本的本地原厂 `.tgz` 压缩线刷包、已解压目录或最小种子包严格按配置文件固定偏移提取并修补所需 DXE、`RawFiles` 及 Android 设备树产物（36 字节开源 `ACPI/DSDT.aml` 桩与 72 字节空 Linux FDT 桩已在 `src_overlay/` 中直接提供）。脚本会自动通过 `tar` 流式提前截断读取 `uefi.elf` 与 `vendor_boot.img`（无需解压 10+ GiB 的 `super.img` 与整包文件夹），并将产物保留在本地未追踪的 `extracted/<soc>/<device>/` 目录作为加速编译中间件（传入非基线版本固件包会立即因输入/补丁后 SHA-256 不匹配报错退出）：
++构建 `xiaomi-haotian`（锁定基线 `OS3.0.3.0.WOBCNXM`）、`xiaomi-dada`（锁定基线 `OS4.0.5.0.XOCCNXM`）、`xiaomi-warsaw`（锁定基线 `OS4.0.8.0.XHPCNXM`）、`xiaomi-miro`（锁定基线 `OS4.0.4.0.XOMCNXM`）与 `xiaomi-mayfly`（锁定基线 `FACTORY-MAYFLY-22.06.22_12.0`）前，需使用统一提取脚本 `scripts/extract_dxe.py` 从对应版本的本地原厂 `.tgz` 压缩线刷包、已解压目录或最小种子包严格按配置文件固定偏移提取并修补所需 DXE、`RawFiles` 及 Android 设备树产物（36 字节开源 `ACPI/DSDT.aml` 桩与 72 字节空 Linux FDT 桩已在 `src_overlay/` 中直接提供）。脚本会自动通过 `tar` 流式提前截断读取 `uefi.elf` 与 `vendor_boot.img`（无需解压 10+ GiB 的 `super.img` 与整包文件夹），并将产物保留在本地未追踪的 `extracted/<soc>/<device>/` 目录作为加速编译中间件（传入非基线版本固件包会立即因输入/补丁后 SHA-256 不匹配报错退出）：
+ 
+ ```powershell
+ # 直接传入未解压的原厂 .tgz 线刷包（也兼容传入已解压目录、最小种子包或 --firmware-dir）
+ python scripts\extract_dxe.py --device sm8750/xiaomi-haotian --firmware <path_to_haotian_images_OS3.0.3.0.WOBCNXM.tgz> --skip-if-cached
+ python scripts\extract_dxe.py --device sm8750/xiaomi-dada --firmware <path_to_dada_images_OS4.0.5.0.XOCCNXM.tgz> --skip-if-cached
+ python scripts\extract_dxe.py --device sm8750/xiaomi-warsaw --firmware <path_to_warsaw_images_OS4.0.8.0.XHPCNXM.tgz> --skip-if-cached
++python scripts\extract_dxe.py --device sm8750/xiaomi-miro --firmware <path_to_miro_ota_full_OS4.0.4.0.XOMCNXM.zip> --skip-if-cached
+ python scripts\extract_dxe.py --device sm8475/xiaomi-mayfly --firmware <path_to_FACTORY-MAYFLY-22.06.22_12.0> --skip-if-cached
+ 
+ # 或使用通用归档提取工具单独从 .tgz 中秒级提取所需原始镜像（--print-cmd 可打印原生 tar -xzf 命令）
+@@ -206,6 +312,9 @@ bash scripts/build.sh --device sm8750/xiaomi-dada
+ # Redmi K90 Ultra (warsaw)
+ bash scripts/build.sh --device sm8750/xiaomi-warsaw
+ 
++# Redmi K80 Pro (miro)
++bash scripts/build.sh --device sm8750/xiaomi-miro
++
+ # Xiaomi 12S (mayfly)
+ bash scripts/build.sh --device sm8475/xiaomi-mayfly
+ ```
+@@ -214,6 +323,7 @@ bash scripts/build.sh --device sm8475/xiaomi-mayfly
+ python scripts\verify_rebuilt_images.py --device-spec sm8750/xiaomi-haotian
+ python scripts\verify_rebuilt_images.py --device-spec sm8750/xiaomi-dada
+ python scripts\verify_rebuilt_images.py --device-spec sm8750/xiaomi-warsaw
++python scripts\verify_rebuilt_images.py --device-spec sm8750/xiaomi-miro
+ python scripts\verify_rebuilt_images.py --device-spec sm8475/xiaomi-mayfly
+ ```
+ 
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/ACPI/DSDT.aml b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/ACPI/DSDT.aml
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd9b13a7729c697cab54733be590d806523ce6e4
+GIT binary patch
+literal 36
+lcmZ<>b_r2oU|?YS8Q|#T<K`6L=<Vp^sGz_I6a$HXXaJVS2LS*8
+
+literal 0
+HcmV?d00001
+
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/APRIORI.inc b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/APRIORI.inc
+new file mode 100644
+index 0000000..0d1f193
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/APRIORI.inc
+@@ -0,0 +1,91 @@
++APRIORI DXE {
++  INF MdeModulePkg/Core/Dxe/DxeMain.inf
++  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EnvDxe/EnvDxe.inf
++  INF MdeModulePkg/Universal/ReportStatusCodeRouter/RuntimeDxe/ReportStatusCodeRouterRuntimeDxe.inf
++  INF MdeModulePkg/Universal/StatusCodeHandler/RuntimeDxe/StatusCodeHandlerRuntimeDxe.inf
++  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomWDogDxe/QcomWDogDxe.inf
++  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
++  INF ArmPkg/Drivers/ArmGicDxe/ArmGicDxe.inf
++  INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
++  INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
++  INF AndromedaPkg/Driver/RamPartitionDxe/RamPartitionDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SmemDxe/SmemDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DALSYSDxe/DALSYSDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HWIODxe/HWIODxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ChipInfoDxe/ChipInfoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PlatformInfoDxe/PlatformInfoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HALIOMMUDxe/HALIOMMUDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ULogDxe/ULogDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/IPCCDxe/IPCCDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/CmdDbDxe/CmdDbDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PwrUtilsDxe/PwrUtilsDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/NpaDxe/NpaDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RpmhDxe/RpmhDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/MailboxDxe/MailboxDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomScmiDxe/QcomScmiDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/VcsDxe/VcsDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ClockDxe/ClockDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ICBDxe/ICBDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ShmBridgeDxeLA/ShmBridgeDxeLA.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ScmDxeCompat/ScmDxeCompat.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QupDxe/QupDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/I2CDxe/I2CDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EXFG/EXFG.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPMIDxe/SPMIDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ResetRuntimeDxe/ResetRuntimeDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PmicDxe/PmicDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DiskIoDxe/DiskIoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PartitionDxe/PartitionDxe.inf
++  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
++  INF MdeModulePkg/Universal/FvSimpleFileSystemDxe/FvSimpleFileSystemDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SdccDxe/SdccDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UFSDxe/UFSDxe.inf
++  INF FatPkg/EnhancedFatDxe/Fat.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TzDxeLA/TzDxeLA.inf
++  INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DDRInfoDxe/DDRInfoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TsensDxe/TsensDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/FvUtilsDxe/FvDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PILDxe/PILDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPSSDxe/SPSSDxe.inf
++  # GlinkDxe omitted post-ABL ExitBootServices (matches uefi_app.img)
++  INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EmbeddedMonotonicCounter/EmbeddedMonotonicCounter.inf
++  INF EmbeddedPkg/RealTimeClockRuntimeDxe/RealTimeClockRuntimeDxe.inf
++  INF MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
++  INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
++  INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
++  INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
++  INF AndromedaPkg/Driver/FontDxe/FontDxe.inf
++  INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPIDxe/SPIDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HSUartDxe/HSUartDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PmicGlinkDxe/PmicGlinkDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomChargerDxeLA/QcomChargerDxeLA.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ChargerExDxe/ChargerExDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbfnDwc3Dxe/UsbfnDwc3Dxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/XhciDxe/XhciDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbBusDxe/UsbBusDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbMassStorageDxe/UsbMassStorageDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ButtonsDxe/ButtonsDxe.inf
++  INF AndromedaPkg/Driver/SimpleFbDxe/SimpleFbDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbDeviceDxe/UsbDeviceDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UCDxe/UCDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RNGDxe/RngDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SimpleTextInOutSerialDxe/SimpleTextInOutSerial.inf
++  INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
++  INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
++  INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ASN1X509Dxe/ASN1X509Dxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SecRSADxe/SecRSADxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/VerifiedBootDxe/VerifiedBootDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RmVmDxe/RmVmDxe.inf
++  # QRKSDxe omitted post-ABL (avoids TZ GPTListener callback with stale XBL BlkIo handle)
++}
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DXE.dsc.inc b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DXE.dsc.inc
+new file mode 100644
+index 0000000..2ee3d25
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DXE.dsc.inc
+@@ -0,0 +1,69 @@
++[Components.common]
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EnvDxe/EnvDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ParserDxe/ParserDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SerialPortDxe/SerialPortDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/VerifiedBootDxe/VerifiedBootDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PsStateDxe/PsStateDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EmbeddedMonotonicCounter/EmbeddedMonotonicCounter.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ResetRuntimeDxe/ResetRuntimeDxe.inf
++  AndromedaPkg/Driver/FontDxe/FontDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ChipInfoDxe/ChipInfoDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/IPCCDxe/IPCCDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPMIDxe/SPMIDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PlatformInfoDxe/PlatformInfoDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DALSYSDxe/DALSYSDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HALIOMMUDxe/HALIOMMUDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HWIODxe/HWIODxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/I2CDxe/I2CDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/CmdDbDxe/CmdDbDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PwrUtilsDxe/PwrUtilsDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RpmhDxe/RpmhDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/NpaDxe/NpaDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ULogDxe/ULogDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/VcsDxe/VcsDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ICBDxe/ICBDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SmemDxe/SmemDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ButtonsDxe/ButtonsDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RmVmDxe/RmVmDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPSSDxe/SPSSDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/MailboxDxe/MailboxDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomScmiDxe/QcomScmiDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QupDxe/QupDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UFSDxe/UFSDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ClockDxe/ClockDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PmicDxe/PmicDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomWDogDxe/QcomWDogDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ScmDxeCompat/ScmDxeCompat.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TzDxeLA/TzDxeLA.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ShmBridgeDxeLA/ShmBridgeDxeLA.inf
++  # QRKSDxe omitted post-ABL (avoids TZ GPTListener callback with stale XBL BlkIo handle)
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DiskIoDxe/DiskIoDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PartitionDxe/PartitionDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RNGDxe/RngDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SimpleTextInOutSerialDxe/SimpleTextInOutSerial.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPIDxe/SPIDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SdccDxe/SdccDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PmicGlinkDxe/PmicGlinkDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TsensDxe/TsensDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DDRInfoDxe/DDRInfoDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbfnDwc3Dxe/UsbfnDwc3Dxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/XhciDxe/XhciDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbBusDxe/UsbBusDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbMassStorageDxe/UsbMassStorageDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbMsdDxe/UsbMsdDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbDeviceDxe/UsbDeviceDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbInitDxe/UsbInitDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UCDxe/UCDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PILDxe/PILDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/FvUtilsDxe/FvDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ASN1X509Dxe/ASN1X509Dxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SecRSADxe/SecRSADxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HSUartDxe/HSUartDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomChargerDxeLA/QcomChargerDxeLA.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ChargerExDxe/ChargerExDxe.inf
++  $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EXFG/EXFG.inf
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DXE.inc b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DXE.inc
+new file mode 100644
+index 0000000..65b8db0
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DXE.inc
+@@ -0,0 +1,417 @@
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EnvDxe/EnvDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ParserDxe/ParserDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SerialPortDxe/SerialPortDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/VerifiedBootDxe/VerifiedBootDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PsStateDxe/PsStateDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EmbeddedMonotonicCounter/EmbeddedMonotonicCounter.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ResetRuntimeDxe/ResetRuntimeDxe.inf
++  INF AndromedaPkg/Driver/FontDxe/FontDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ChipInfoDxe/ChipInfoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/IPCCDxe/IPCCDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPMIDxe/SPMIDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PlatformInfoDxe/PlatformInfoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DALSYSDxe/DALSYSDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HALIOMMUDxe/HALIOMMUDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HWIODxe/HWIODxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/I2CDxe/I2CDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/CmdDbDxe/CmdDbDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PwrUtilsDxe/PwrUtilsDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RpmhDxe/RpmhDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/NpaDxe/NpaDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ULogDxe/ULogDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/VcsDxe/VcsDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ICBDxe/ICBDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SmemDxe/SmemDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ButtonsDxe/ButtonsDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RmVmDxe/RmVmDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPSSDxe/SPSSDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/MailboxDxe/MailboxDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomScmiDxe/QcomScmiDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QupDxe/QupDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UFSDxe/UFSDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ClockDxe/ClockDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PmicDxe/PmicDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomWDogDxe/QcomWDogDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ScmDxeCompat/ScmDxeCompat.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TzDxeLA/TzDxeLA.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ShmBridgeDxeLA/ShmBridgeDxeLA.inf
++  # QRKSDxe omitted post-ABL (avoids TZ GPTListener callback with stale XBL BlkIo handle)
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DiskIoDxe/DiskIoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PartitionDxe/PartitionDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/RNGDxe/RngDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SimpleTextInOutSerialDxe/SimpleTextInOutSerial.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SPIDxe/SPIDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SdccDxe/SdccDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PmicGlinkDxe/PmicGlinkDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/TsensDxe/TsensDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/DDRInfoDxe/DDRInfoDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbfnDwc3Dxe/UsbfnDwc3Dxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/XhciDxe/XhciDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbBusDxe/UsbBusDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbMassStorageDxe/UsbMassStorageDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbMsdDxe/UsbMsdDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbDeviceDxe/UsbDeviceDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UsbInitDxe/UsbInitDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/UCDxe/UCDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PILDxe/PILDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/FvUtilsDxe/FvDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ASN1X509Dxe/ASN1X509Dxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/SecRSADxe/SecRSADxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/HSUartDxe/HSUartDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/QcomChargerDxeLA/QcomChargerDxeLA.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/ChargerExDxe/ChargerExDxe.inf
++  INF $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/QcomPkg/Drivers/EXFG/EXFG.inf
++  # GlinkDxe omitted post-ABL ExitBootServices
++  FILE FREEFORM = A91D838E-A5FA-4138-825D-455E2303079E {
++    SECTION UI = "BDS_Menu.cfg"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/BDS_Menu.cfg
++  }
++  FILE FREEFORM = A1E235DE-E825-4591-9623-C43175811826 {
++    SECTION UI = "SecParti.cfg"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/SecParti.cfg
++  }
++  FILE FREEFORM = A91D838E-A5FA-4138-825D-455E23030794 {
++    SECTION UI = "logo1.bmp"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/logo1.bmp
++  }
++  FILE FREEFORM = 8CAE2C55-FC5A-410B-812B-8CA22F572F36 {
++    SECTION UI = "Panel_truly_wqxga_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_truly_wqxga_dsc_cmd.xml
++  }
++  FILE FREEFORM = 13AC9DC9-0092-4374-AE1A-06FF35950FD0 {
++    SECTION UI = "Panel_truly_wqxga_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_truly_wqxga_dsc_vid.xml
++  }
++  FILE FREEFORM = FC6315F9-F8FE-4222-A1E3-226DF55D7592 {
++    SECTION UI = "Panel_truly_wqxga_dual_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_truly_wqxga_dual_cmd.xml
++  }
++  FILE FREEFORM = 95E7B040-26A2-4511-9ABB-1D95D6DA7082 {
++    SECTION UI = "Panel_truly_wqxga_dual_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_truly_wqxga_dual_vid.xml
++  }
++  FILE FREEFORM = 8BC595B7-391A-4A9A-8256-5B9983B30392 {
++    SECTION UI = "Panel_sharp_4k_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sharp_4k_dsc_cmd.xml
++  }
++  FILE FREEFORM = 19B58ACD-B1F8-4078-B9A5-A33584B680E2 {
++    SECTION UI = "Panel_sharp_4k_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sharp_4k_dsc_vid.xml
++  }
++  FILE FREEFORM = 0AE323D6-2EBE-11E8-8349-9BA636A0D80C {
++    SECTION UI = "Panel_sharp_1080p_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sharp_1080p_cmd.xml
++  }
++  FILE FREEFORM = 87273B42-311D-11E8-9324-DFB2DADFC3D1 {
++    SECTION UI = "Panel_truly_1080p_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_truly_1080p_cmd.xml
++  }
++  FILE FREEFORM = BAFD3200-311D-11E8-8651-0FB3CACF38FB {
++    SECTION UI = "Panel_truly_1080p_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_truly_1080p_vid.xml
++  }
++  FILE FREEFORM = 88CA5ABF-D0AC-4093-A68C-0CFAE1EF9635 {
++    SECTION UI = "Panel_boe_amoled_wqhd_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_boe_amoled_wqhd_dsc_cmd.xml
++  }
++  FILE FREEFORM = 6523A5C9-91CB-45C0-A2DC-25997CF23369 {
++    SECTION UI = "Panel_boe_amoled_wqhd_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_boe_amoled_wqhd_dsc_vid.xml
++  }
++  FILE FREEFORM = D7170685-5965-4B44-9305-37CDB199B9BE {
++    SECTION UI = "Panel_boe_amoled_fhd_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_boe_amoled_fhd_dsc_cmd.xml
++  }
++  FILE FREEFORM = 8F276EE4-E75E-4C3B-8BCC-C37771E26478 {
++    SECTION UI = "Panel_nt36860_wqhd_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt36860_wqhd_dsc_cmd.xml
++  }
++  FILE FREEFORM = 6F2D4884-D8A0-11E9-AF7A-D77B1FE990EC {
++    SECTION UI = "Panel_nt36860_wqhd_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt36860_wqhd_dsc_vid.xml
++  }
++  FILE FREEFORM = 81CE7295-491D-4E3F-AAA7-AB43FEF2F615 {
++    SECTION UI = "Panel_r66451_60hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_60hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 8297C793-9861-422C-9F67-D447AF1EA812 {
++    SECTION UI = "Panel_r66451_120hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 61156380-EB8A-4618-940F-AB9BDEA1EEC2 {
++    SECTION UI = "Panel_r66451_120hz_fhd_plus_dsc_cmd_hdk.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_cmd_hdk.xml
++  }
++  FILE FREEFORM = 44B09226-C2B4-45ED-AA6F-6686DB103978 {
++    SECTION UI = "Panel_r66451_120hz_fhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = D3F8580C-CCB8-4804-BB03-776E7B542FC2 {
++    SECTION UI = "Panel_secondary_truly_1080p_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_secondary_truly_1080p_cmd.xml
++  }
++  FILE FREEFORM = D192FEE9-6A04-4BE8-ABFE-5534E2B457EC {
++    SECTION UI = "Panel_secondary_truly_1080p_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_secondary_truly_1080p_vid.xml
++  }
++  FILE FREEFORM = 9874B60A-6B80-4D76-8EEB-7862C780EC03 {
++    SECTION UI = "Panel_r66451_144hz_fhd_plus_dsc_cmd_cphy.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_144hz_fhd_plus_dsc_cmd_cphy.xml
++  }
++  FILE FREEFORM = BC28E12E-C7E0-47F9-BBF9-0B45ED6F4B18 {
++    SECTION UI = "Panel_r66451_144hz_fhd_plus_dsc_vid_cphy.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_144hz_fhd_plus_dsc_vid_cphy.xml
++  }
++  FILE FREEFORM = 637AD94D-7D9B-4D5F-B420-770B65BECDA8 {
++    SECTION UI = "Panel_r66451_60hz_fhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_60hz_fhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = AE3F9548-010C-4AEC-A9D2-4AE3E16D2F8B {
++    SECTION UI = "Panel_vtdr6130_144hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 12372575-2A07-4C4E-BE92-6093A55FED33 {
++    SECTION UI = "Panel_vtdr6130_144hz_fhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = 36630E03-0236-4983-ABDE-F982B23419FE {
++    SECTION UI = "Panel_vtdr6130_60hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_60hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 573FA171-1D5C-4C12-BDC8-19DCEFBBD483 {
++    SECTION UI = "Panel_vtdr6130_60hz_fhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_60hz_fhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = 0A60AF27-D18D-452F-BB8B-1A886F7F6CCC {
++    SECTION UI = "Panel_sharp_120hz_qhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sharp_120hz_qhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 81466938-BB9E-43DC-A208-A41BA82A5861 {
++    SECTION UI = "Panel_sharp_120hz_qhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sharp_120hz_qhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = 23EB5E2D-4A4D-4B35-BB7B-BE39D7EE440D {
++    SECTION UI = "Panel_secondary_vtdr6130_144hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_secondary_vtdr6130_144hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = A413F4E1-50FE-4848-82F1-EFB814608221 {
++    SECTION UI = "Panel_secondary_vtdr6130_144hz_fhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_secondary_vtdr6130_144hz_fhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = EB0A97F6-39DB-41D4-9B3C-CA3BADC144B4 {
++    SECTION UI = "Panel_truly_wqxga_cmd_splitlink.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_truly_wqxga_cmd_splitlink.xml
++  }
++  FILE FREEFORM = F4A245C8-940E-4523-A53B-82E3C8BC6970 {
++    SECTION UI = "Panel_r66451_120hz_fhd_plus_dsc_cmd_demura.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_cmd_demura.xml
++  }
++  FILE FREEFORM = 3DE03011-41E8-4353-A4E5-02721E71A0F4 {
++    SECTION UI = "Panel_vtdr6130_144hz_fhd_plus_dsc_cmd_demura.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_cmd_demura.xml
++  }
++  FILE FREEFORM = 0EF4D970-0B59-4AF4-A8F7-F6A239EED792 {
++    SECTION UI = "Panel_vtdr6130_144hz_fhd_plus_dsc_cmd_rfi.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_cmd_rfi.xml
++  }
++  FILE FREEFORM = 95FA1AB2-A4C8-4891-ABD3-3DE4BAB07680 {
++    SECTION UI = "Panel_rumi_cwb_vga_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_rumi_cwb_vga_dsc_vid.xml
++  }
++  FILE FREEFORM = 138816EF-44B3-4FA1-9F8C-CA23B0AC72CD {
++    SECTION UI = "Panel_vtdr6130_120hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_120hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 54603FD1-6CD3-469E-A2FB-D0759525C423 {
++    SECTION UI = "Panel_vtdr6130_120hz_fhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_vtdr6130_120hz_fhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = 564F33FA-E572-4678-A575-AF6AC20ED2BD {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 939DFDDF-82A2-459D-9E28-A38719B059B5 {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_cmd_cphy.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_cmd_cphy.xml
++  }
++  FILE FREEFORM = 3D2431EB-AD6D-4753-B13C-26D4E7789A2E {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = 059BCC95-F398-411D-950D-02FD9F224755 {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_vid_cphy.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_vid_cphy.xml
++  }
++  FILE FREEFORM = 019F1D56-BF74-49A3-9918-0E8125E101D2 {
++    SECTION UI = "Panel_sec_nt37801_120hz_wqhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sec_nt37801_120hz_wqhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 2615FB61-D05F-4C8F-A721-A2EECE2CB4C9 {
++    SECTION UI = "Panel_nt37801_10bit_wqhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_10bit_wqhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = 109E1AFF-D049-4FB5-A072-C46B42EE19A2 {
++    SECTION UI = "Panel_nt37801_10bit_wqhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_10bit_wqhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = D8DFD1C2-CA91-4326-8523-80485AE1736B {
++    SECTION UI = "Panel_nt37801_120hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = FFC7B4C7-D596-4E18-BF65-69033EB1950C {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_cmd_spr.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_cmd_spr.xml
++  }
++  FILE FREEFORM = F9E32994-8AF4-4EAC-A863-825DC36B978D {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_cmd_cphy_demura.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_cmd_cphy_demura.xml
++  }
++  FILE FREEFORM = 3A712E44-C2A4-4D36-95AC-81B3A4505AA4 {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_vid_cphy_demura.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_vid_cphy_demura.xml
++  }
++  FILE FREEFORM = F2289587-6D5C-4B42-9596-87188499D6DF {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_cmd_demura.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_cmd_demura.xml
++  }
++  FILE FREEFORM = 1B41CB60-08EB-45BE-9609-7C95A97D81F4 {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_vid_demura.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_vid_demura.xml
++  }
++  FILE FREEFORM = 2ECFB0AF-93AF-4A3B-B420-43D46F77DF54 {
++    SECTION UI = "Panel_sec_nt37801_120hz_wqhd_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sec_nt37801_120hz_wqhd_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = E4E05D69-1B86-4FF1-AAB4-F6C570CE0870 {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_vid_spr.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_vid_spr.xml
++  }
++  FILE FREEFORM = 61D46807-762F-48D8-A4F0-147BFF0F4084 {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_cmd_demura_nspr.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_cmd_demura_nspr.xml
++  }
++  FILE FREEFORM = 359CB564-3576-4B6B-AB0C-6389B47ECF08 {
++    SECTION UI = "Panel_nt37801_120hz_wqhd_plus_dsc_vid_demura_nspr.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_nt37801_120hz_wqhd_plus_dsc_vid_demura_nspr.xml
++  }
++  FILE FREEFORM = 5C08BDFE-4A09-4140-8F73-C7F73C530C3C {
++    SECTION UI = "sprconfig_nt37801_120hz_fhd_plus_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/sprconfig_nt37801_120hz_fhd_plus_dsc_cmd.xml
++  }
++  FILE FREEFORM = 37444EDE-BFB1-408E-BB28-2547D983A35E {
++    SECTION UI = "Panel_sec_nt37801_120hz_wqhd_plus_dsc_cmd_nspr.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sec_nt37801_120hz_wqhd_plus_dsc_cmd_nspr.xml
++  }
++  FILE FREEFORM = 94853D8D-4776-45D7-B7B2-11714B0763A0 {
++    SECTION UI = "Panel_sec_nt37801_120hz_wqhd_plus_dsc_vid_nspr.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sec_nt37801_120hz_wqhd_plus_dsc_vid_nspr.xml
++  }
++  FILE FREEFORM = 2556DAE8-93E4-4FDF-B00C-1D9B3ECBD0C1 {
++    SECTION UI = "Panel_sec_vtdr6130_144hz_fhd_plus_dsc_vid_rfi.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sec_vtdr6130_144hz_fhd_plus_dsc_vid_rfi.xml
++  }
++  FILE FREEFORM = B037099A-8076-4240-869F-3C3FA45F22BD {
++    SECTION UI = "Panel_sec_vtdr6130_144hz_fhd_plus_dsc_cmd_rfi.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sec_vtdr6130_144hz_fhd_plus_dsc_cmd_rfi.xml
++  }
++  FILE FREEFORM = 81D00687-181B-4B23-A1CC-85FE6B9E25E6 {
++    SECTION UI = "Panel_sharp_120hz_qhdpipe_plus_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_sharp_120hz_qhdpipe_plus_dsc_vid.xml
++  }
++  FILE FREEFORM = 03E9256F-E621-48D8-8576-7E3B4FCF2D41 {
++    SECTION UI = "PanelSimConfig.csv"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/PanelSimConfig.csv
++  }
++  FILE FREEFORM = B80E7B3E-D3C1-4820-98C4-7B962139B637 {
++    SECTION UI = "Panel_O1_42_02_0a_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O1_42_02_0a_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = 3B0BE7D1-1BB8-4ED0-B107-13D6E9145A60 {
++    SECTION UI = "Panel_O1_38_0c_0b_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O1_38_0c_0b_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = 3DD1276A-1A58-468D-A82C-1E7C90ECE62B {
++    SECTION UI = "Panel_O2_42_02_0a_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O2_42_02_0a_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = 9136A67A-889A-4CC4-BF54-AE72045DBAD0 {
++    SECTION UI = "sprconfig_o2_42_02_0a_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/sprconfig_o2_42_02_0a_dsc_cmd.xml
++  }
++  FILE FREEFORM = C46B938F-BC2F-49D9-8616-3478671411B0 {
++    SECTION UI = "Panel_O3_36_02_0b_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O3_36_02_0b_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = B8FD1807-702F-8ED0-242A-9E50B35D8941 {
++    SECTION UI = "Panel_O3_42_0d_0a_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O3_42_0d_0a_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = F904D692-D0A9-80D2-C887-729F7F3B2815 {
++    SECTION UI = "sprconfig_o3_42_0d_0a_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/sprconfig_o3_42_0d_0a_dsc_cmd.xml
++  }
++  FILE FREEFORM = 18546BFE-98CC-4ED6-A507-C2E01E6FF822 {
++    SECTION UI = "sprconfig_o3_36_02_0b_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/sprconfig_o3_36_02_0b_dsc_cmd.xml
++  }
++  FILE FREEFORM = 8C942158-6502-4640-B215-B17C9129713D {
++    SECTION UI = "Panel_O11U_42_02_0a_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O11U_42_02_0a_dsc_cmd.xml
++  }
++  FILE FREEFORM = C31EA596-5578-41AF-B9EC-B545E887A4C5 {
++    SECTION UI = "Panel_O11U_42_02_0b_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O11U_42_02_0b_dsc_cmd.xml
++  }
++  FILE FREEFORM = 158F68BE-4B5D-4922-9020-2B4DA53F6E8F {
++    SECTION UI = "Panel_O8_42_02_0a_prim_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O8_42_02_0a_prim_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = A1EFD129-E968-4A3B-A106-C5C3EA2F6573 {
++    SECTION UI = "Panel_O8_42_02_0a_sec_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O8_42_02_0a_sec_dsc_cmd.xml
++  }
++  FILE FREEFORM = 0D2F9CF6-5B7C-4260-A30F-1405F7886888 {
++    SECTION UI = "Panel_O18_38_0c_0a_prim_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O18_38_0c_0a_prim_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = 4BE063C2-2FCB-45D2-B742-A36B6541BB25 {
++    SECTION UI = "Panel_O18_42_02_0a_sec_ltpo_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_O18_42_02_0a_sec_ltpo_dsc_cmd.xml
++  }
++  FILE FREEFORM = E7381B58-3D5E-9B36-E4C9-A98CBC11D120 {
++    SECTION UI = "Panel_P81_42_02_0a_dualdsi_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_P81_42_02_0a_dualdsi_dsc_vid.xml
++  }
++  FILE FREEFORM = 9AC4EC23-7D79-4EA3-AA66-E97053B9A348 {
++    SECTION UI = "Panel_P81_35_02_0b_dualdsi_dsc_vid.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_P81_35_02_0b_dualdsi_dsc_vid.xml
++  }
++  FILE FREEFORM = 955F3571-4FA8-433F-837D-E435E1A82AEC {
++    SECTION UI = "Panel_P11_42_0d_0a_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_P11_42_0d_0a_dsc_cmd.xml
++  }
++  FILE FREEFORM = 2774E4AA-3D00-11F0-A0E3-AF1255928104 {
++    SECTION UI = "Panel_P11_42_02_0b_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_P11_42_02_0b_dsc_cmd.xml
++  }
++  FILE FREEFORM = 31E04722-3D00-11F0-8E32-9F9CC4F9B6A8 {
++    SECTION UI = "Panel_P11_42_0d_0a_p00_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_P11_42_0d_0a_p00_dsc_cmd.xml
++  }
++  FILE FREEFORM = C791CFBA-63E4-11F0-99B9-F3021A5C3491 {
++    SECTION UI = "Panel_P11_42_0d_0a_p10_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_P11_42_0d_0a_p10_dsc_cmd.xml
++  }
++  FILE FREEFORM = 6FC7379B-B9E8-41C4-B07D-E717EC9513C5 {
++    SECTION UI = "Panel_P12X_42_02_0a_dsc_cmd.xml"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/Panel_P12X_42_02_0a_dsc_cmd.xml
++  }
++  FILE FREEFORM = 21E9BDD9-6C3F-4F10-84A5-BBEC322741F1 {
++    SECTION UI = "uefipil.cfg"
++    SECTION RAW = $(PACKAGE_NAME)/Device/$(TARGET_DEVICE)/Binaries/RawFiles/uefipil.cfg
++  }
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Defines.dsc.inc b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Defines.dsc.inc
+new file mode 100644
+index 0000000..63f9544
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Defines.dsc.inc
+@@ -0,0 +1 @@
++DEFINE OEM_PLATFORM_LIB_INF = QcomModulePkg/Library/OemPlatformLib/OemPlatformLibXiaomi.inf
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DeviceTreeBlob/Linux/linux-miro.dtb b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/DeviceTreeBlob/Linux/linux-miro.dtb
+new file mode 100644
+index 0000000000000000000000000000000000000000..90ef5c00243b04f4aa3f812b89d5b37c63be09f2
+GIT binary patch
+literal 72
+mcmcb>`|m9S1A_+;TR>?IAT0>Q0zeD{$ZVJxBb31eq&Wct_yhI;
+
+literal 0
+HcmV?d00001
+
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformConfigurationMapLib/PlatformConfigurationMapLib.c b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformConfigurationMapLib/PlatformConfigurationMapLib.c
+new file mode 100644
+index 0000000..8eedc22
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformConfigurationMapLib/PlatformConfigurationMapLib.c
+@@ -0,0 +1,51 @@
++#include <Library/BaseLib.h>
++#include <Library/PlatformConfigurationMapLib.h>
++
++static CONFIGURATION_DESCRIPTOR_EX gDeviceConfigurationDescriptorEx[] = {
++    {"AllowNonPersistentVarsInRetail", 0x1},
++    {"DDRInfoNotifyFlag", 0x0},
++    {"DRAM_CLK_PERIOD_ADDR", 0x240BA050},
++    {"DetectRetailUserAttentionHotkey", 0x00},
++    {"DetectRetailUserAttentionHotkeyCode", 0x17},
++    {"DloadCookieAddr", 0x01FD9000},
++    {"DloadCookieValue", 0x10},
++    {"EarlyInitCoreCnt", 0x2},
++    {"EnableACPIFallback", 0x0},
++    {"EnableDisplayImageFv", 0x0},
++    {"EnableLogFsSyncInRetail", 0x0},
++    {"EnableDisplayThread", 0x0},
++    {"EnableMultiThreading", 0x0},
++    {"EnableMultiCoreFvDecompression", 0x0},
++    {"EnableOEMSetupAppInRetail", 0x0},
++    {"EnableSDHCSwitch", 0x1},
++    {"EnableShell", 0x1},
++    {"EnableUfsIOC", 0x1},
++    {"EnableUefiSecAppDebugLogDump", 0x0},
++    {"EnableVariablePolicyEngine", 0x0},
++    {"MaxCoreCnt", 0x8},
++    {"MaxLogFileSize", 0x400000},
++    {"NumActiveCores", 0x8},
++    {"NumCpus", 0x8},
++    {"PilSubsysDbgCookieAddr", 0x146806DC},
++    {"PilSubsysDbgCookieVal", 0x53444247},
++    {"PwrBtnShutdownFlag", 0x0},
++    {"Sdc1GpioConfigOff", 0xA00},
++    {"Sdc1GpioConfigOn", 0x1E92},
++    {"Sdc2GpioConfigOff", 0xA00},
++    {"Sdc2GpioConfigOn", 0x1E92},
++    {"SecurityFlag", 0xC4},
++    {"SecPagePoolCount", 0x800},
++    {"SharedIMEMBaseAddr", 0x14680000},
++    {"ShmBridgememSize", 0xA00000},
++    {"UfsSmmuConfigForOtherBootDev", 0x1},
++    {"UsbFnIoRevNum", 0x00010001},
++    {"UefiMemUseThreshold", 0xE1},
++    {"USBHS1_Config", 0x0},
++    /* Terminator */
++    {"Terminator", 0xFFFFFFFF}
++};
++
++CONFIGURATION_DESCRIPTOR_EX *GetPlatformConfigurationMap()
++{
++  return gDeviceConfigurationDescriptorEx;
++}
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformConfigurationMapLib/PlatformConfigurationMapLib.inf b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformConfigurationMapLib/PlatformConfigurationMapLib.inf
+new file mode 100644
+index 0000000..a52e694
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformConfigurationMapLib/PlatformConfigurationMapLib.inf
+@@ -0,0 +1,20 @@
++[Defines]
++  INF_VERSION                    = 0x00010005
++  BASE_NAME                      = PlatformConfigurationMapLib
++  FILE_GUID                      = 59C11815-F8DA-3E51-B4FB-EC1E41ED1F01
++  MODULE_TYPE                    = BASE
++  VERSION_STRING                 = 1.0
++  LIBRARY_CLASS                  = PlatformConfigurationMapLib
++
++[Sources]
++  PlatformConfigurationMapLib.c
++
++[Packages]
++  ArmPkg/ArmPkg.dec
++  MdePkg/MdePkg.dec
++  MdeModulePkg/MdeModulePkg.dec
++  EmbeddedPkg/EmbeddedPkg.dec
++  AndromedaPkg/AndromedaPkg.dec
++
++[LibraryClasses]
++  BaseLib
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c
+new file mode 100644
+index 0000000..31b7f94
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c
+@@ -0,0 +1,62 @@
++#include <Library/BaseLib.h>
++#include <Library/PlatformMemoryMapLib.h>
++
++static ARM_MEMORY_REGION_DESCRIPTOR_EX gDeviceMemoryDescriptorEx[] = {
++    /* Name                 Address     Length      HobOption ResourceType ResourceAttribute MemoryType  ArmAttributes */
++    { "NOMAP",              0x80000000, 0x01960000, NoHob,  MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "RSRV0",              0x81960000, 0x000A0000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN },
++    { "XBL DT",             0x81A00000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN },
++    { "AOP",                0x81C00000, 0x000A0000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "UEFI Log",           0x81CE4000, 0x00010000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "SMEM",               0x81D00000, 0x00200000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "PDP NS",             0x81F00000, 0x00100000, AddMem, MEM_RES, UNCACHEABLE, Reserv, NS_DEVICE },
++    { "PvmFw",              0x824A0000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN },
++    { "Global SYNC",        0x82600000, 0x00100000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "PIL Reserved",       0x89E00000, 0x19700000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "Display Demura",     0xA3500000, 0x02C80000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN },
++    { "FD Reserved I",      0xA7000000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK },
++    { "FD Reserved II",     0xA7400000, 0x00200000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK },
++    { "CPU Vectors",        0xA7600000, 0x00001000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK },
++    { "Info Blk",           0xA7601000, 0x00001000, AddMem, SYS_MEM, SYS_MEM_CAP, RtData, WRITE_BACK_XN },
++    { "MMU PageTables",     0xA7602000, 0x00003000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN },
++    { "Log Buffer",         0xA7605000, 0x00008000, AddMem, SYS_MEM, SYS_MEM_CAP, RtData, WRITE_BACK_XN },
++    { "UEFI Stack",         0xA760D000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN },
++    { "SEC Heap",           0xA764D000, 0x0008C000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN },
++    { "Sched Heap",         0xA76D9000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN },
++    { "FV Region",          0xA7AD9000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN },
++    { "UEFI RESV",          0xA7ED9000, 0x00127000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN },
++    { "Kernel",             0xA8000000, 0x10000000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN },
++    { "XBL Ramdump",        0xB8000000, 0x001C0000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "DBI Dump",           0xB81C0000, 0x05770000, NoHob,  MMAP_IO, INITIALIZED, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "DXE Heap",           0xBD930000, 0x174D0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN },
++    { "HWFence Shmem",      0xD4E00000, 0x00300000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN },
++    { "Kernel Log",         0xF3000000, 0x00200000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_BACK_XN },
++    { "Display Reserved",   0xFC800000, 0x02B00000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN },
++    { "UEFI FD",            0xFF300000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK },
++
++    /* Other memory regions */
++    { "IMEM Base",          0x14680000, 0x0002A000, NoHob,  MMAP_IO, INITIALIZED, Conv,   NS_DEVICE },
++    { "IMEM Cookie Base",   0x146AA000, 0x00016000, AddDev, MMAP_IO, INITIALIZED, Conv,   NS_DEVICE },
++
++    /* Register regions */
++    { "IPC_ROUTER_TOP",     0x00400000, 0x00100000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "SECURITY CONTROL",   0x00780000, 0x00007000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "QUP",                0x00800000, 0x00300000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "PRNG_CFG_PRNG",      0x010C0000, 0x0000C000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "CRYPTO0 CRYPTO",     0x01DC0000, 0x00040000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "CLK TCSR TCSR REGS", 0x01F00000, 0x00100000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "PERIPH SS",          0x08800000, 0x00100000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "USB",                0x0A600000, 0x00200000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "AOSS",               0x0B000000, 0x04000000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "TLMM",               0x0F000000, 0x01000000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "SMMU",               0x15000000, 0x00200000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++    { "APSS HM",            0x16000000, 0x06000000, AddDev, MMAP_IO, UNCACHEABLE, MmIO,   NS_DEVICE },
++
++    /* Terminator for MMU */
++    { "Terminator", 0, 0, 0, 0, 0, 0, 0 }
++};
++
++ARM_MEMORY_REGION_DESCRIPTOR_EX *GetPlatformMemoryMap()
++{
++  return gDeviceMemoryDescriptorEx;
++}
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.inf b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.inf
+new file mode 100644
+index 0000000..057d2e7
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.inf
+@@ -0,0 +1,20 @@
++[Defines]
++  INF_VERSION                    = 0x00010005
++  BASE_NAME                      = PlatformMemoryMapLib
++  FILE_GUID                      = 59C11815-F8DA-4F49-B4FB-EC1E41ED1F01
++  MODULE_TYPE                    = BASE
++  VERSION_STRING                 = 1.0
++  LIBRARY_CLASS                  = PlatformMemoryMapLib
++
++[Sources]
++  PlatformMemoryMapLib.c
++
++[Packages]
++  ArmPkg/ArmPkg.dec
++  MdePkg/MdePkg.dec
++  MdeModulePkg/MdeModulePkg.dec
++  EmbeddedPkg/EmbeddedPkg.dec
++  AndromedaPkg/AndromedaPkg.dec
++
++[LibraryClasses]
++  BaseLib
+diff --git a/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/PcdsFixedAtBuild.dsc.inc b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/PcdsFixedAtBuild.dsc.inc
+new file mode 100644
+index 0000000..03eee5a
+--- /dev/null
++++ b/src_overlay/Platforms/PakalaPkg/Device/xiaomi-miro/PcdsFixedAtBuild.dsc.inc
+@@ -0,0 +1,29 @@
++[PcdsFixedAtBuild.common]
++  gArmTokenSpaceGuid.PcdSystemMemorySize|0x300000000        # 12GB baseline (RamPartitionDxe probes full RAM)
++
++  # Redmi K80 Pro (miro) 1440x3200 CMD-Mode OLED (Panel_O11U_42_02_0a/0b)
++  gAndromedaPkgTokenSpaceGuid.PcdMipiFrameBufferWidth|1440
++  gAndromedaPkgTokenSpaceGuid.PcdMipiFrameBufferHeight|3200
++
++  # SMBIOS Info (Redmi K80 Pro / miro)
++  gAndromedaPkgTokenSpaceGuid.PcdSmbiosSystemBrand|"Xiaomi"
++  gAndromedaPkgTokenSpaceGuid.PcdSmbiosSystemRetailSku|"24122RKC7C"
++  gAndromedaPkgTokenSpaceGuid.PcdSmbiosSystemRetailModel|"Redmi K80 Pro"
++  gAndromedaPkgTokenSpaceGuid.PcdSmbiosSystemModel|"Redmi K80 Pro"
++  gAndromedaPkgTokenSpaceGuid.PcdSmbiosBoardModel|"miro"
++
++  gAndromedaPkgTokenSpaceGuid.PcdABLProduct|"miro"
++  gAndromedaPkgTokenSpaceGuid.PcdBootHwWdogGuard|TRUE
++
++  # Top safe-area inset for centered punch-hole camera cutout (1440x3200)
++  gQcomTokenSpaceGuid.PcdPablTopSafeAreaPx|120
++
++[PcdsDynamicDefault.common]
++  gEfiMdeModulePkgTokenSpaceGuid.PcdVideoHorizontalResolution|1440
++  gEfiMdeModulePkgTokenSpaceGuid.PcdVideoVerticalResolution|3200
++  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupVideoHorizontalResolution|1440
++  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupVideoVerticalResolution|3200
++  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn|180  # 1440 / 8
++  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow|168     # 3200 / 19
++  gEfiMdeModulePkgTokenSpaceGuid.PcdConOutColumn|180       # 1440 / 8
++  gEfiMdeModulePkgTokenSpaceGuid.PcdConOutRow|168          # 3200 / 19
