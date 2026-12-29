@@ -43,5 +43,4 @@
 - `extract_dxe.py`：66 个原厂 DXE，8 个补丁，88 个 RawFiles，DTB 校验通过
 - `verify_rebuilt_images.py --device-spec sm8750/xiaomi-miro`：`ALL VERIFICATION CHECKS PASSED.`
 - 单文件尾随引导镜像：字节级逆向还原校验通过，原厂 boot SHA-256 一致
-
-尚未完成：真机 `fastboot boot`、O11U 面板目检、旧 ABL 的 NO_AVB 判定、Android 启动、FBE 解密与 OTA 迁移。
+- 社区真机反馈（2026-12-30）：测试者反馈在 Redmi K80 Pro / `OS4.0.4.0.XOMCNXM` 上使用成品包刷入成功，PABL-FB 启动、Android 启动及常用功能正常。该反馈非作者本人复测，样本数量有限；OTA 迁移等长周期场景仍需更多验证。

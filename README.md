@@ -4,7 +4,7 @@
 
 锁定基线：国行 HyperOS 4 `OS4.0.4.0.XOMCNXM`（Android 17，安全补丁 2026-11-01）。
 
-> 当前状态：适配源码已完成 EDK2 干净构建和 `verify_rebuilt_images.py` 全量校验（`ALL VERIFICATION CHECKS PASSED.`），尚未在真机完成 `fastboot boot` 与刷入验证。首次使用请务必先备份，并先做非破坏性内存引导测试。
+> 当前状态：已完成 EDK2 干净构建和 `verify_rebuilt_images.py` 全量校验（`ALL VERIFICATION CHECKS PASSED.`）。2026-12-30 已有 K80 Pro 测试者反馈：使用成品包刷入成功，PABL-FB 启动、Android 启动及常用功能正常（非作者本人实测，样本有限）。首次使用仍请务必先备份，并先做非破坏性内存引导测试。
 
 ## 本仓库包含
 
@@ -24,7 +24,7 @@
 - 内存布局：复用小米 SM8750 `HWFence Shmem` 隔离布局
 - 8 个 Post-ABL DXE 补丁：`ClockDxe`、`SPMIDxe`、`QcomWDogDxe`、`UFSDxe`、`UsbConfigDxe`、`EXFG` 沿用已验证的小米 SM8750 偏移；`PmicDxe`、`QcomChargerDxeLA` 针对 `OS4.0.4.0.XOMCNXM` 重新逆向
 - `init_boot` 已核对 `InjectMiProductMountEntries` 与 `0x0004D401` 指令对，现有 `OemPlatformLibXiaomi` 可直接命中
-- NO_AVB 需要旧版官方 `OS3.0.5.0.WOMCNXM` 的 `abl`；当前仅完成静态验证，旧 ABL 的实机兼容性仍需确认
+- NO_AVB 使用旧版官方 `OS3.0.5.0.WOMCNXM` 的 `abl`；已有测试者反馈实机可用（非作者复测）
 
 ## 构建
 
